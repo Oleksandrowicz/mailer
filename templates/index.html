@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Новий лист{% endblock %}
+{% block content %}
+<h1>Новий лист</h1>
+<p class="muted">Відправку імітовано: лист зберігається в журналі, на пошту він не йде.</p>
+<form method="post" action="{{ url_for('index') }}">
+  <label for="recipient">E-mail отримувача</label>
+  <input id="recipient" name="recipient" type="email" maxlength="254" value="{{ form.get('recipient', '') }}" required>
+
+  <label for="subject">Тема</label>
+  <input id="subject" name="subject" type="text" maxlength="200" value="{{ form.get('subject', '') }}" required>
+
+  <label for="body">Текст листа</label>
+  <textarea id="body" name="body" maxlength="5000" required>{{ form.get('body', '') }}</textarea>
+
+  <button type="submit">Імітувати відправку</button>
+</form>
+{% endblock %}

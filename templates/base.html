@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Mailer{% endblock %}</title>
+  <style>
+    :root { --text:#1d2430; --muted:#5d6675; --line:#d9dde4; --accent:#1f5fbf; --bg:#fff; --err:#a32020; --ok:#1d6b3a; }
+    @media (prefers-color-scheme: dark) {
+      :root { --text:#e6e9ef; --muted:#a0a8b5; --line:#343b47; --accent:#6ea3f0; --bg:#14171c; --err:#f08a8a; --ok:#7fd49c; }
+    }
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); background: var(--bg); margin: 0; line-height: 1.5; }
+    main { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    nav { border-bottom: 1px solid var(--line); }
+    nav .inner { max-width: 42rem; margin: 0 auto; padding: .75rem 1rem; display: flex; gap: 1.25rem; }
+    a { color: var(--accent); }
+    label { display: block; margin-top: 1rem; font-weight: 600; }
+    input, textarea { width: 100%; box-sizing: border-box; padding: .5rem .6rem; font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 4px; }
+    input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    textarea { min-height: 9rem; resize: vertical; }
+    button { margin-top: 1.25rem; padding: .55rem 1rem; font: inherit; color: #fff; background: var(--accent); border: 0; border-radius: 4px; cursor: pointer; }
+    .msg { padding: .6rem .8rem; border-left: 3px solid; margin: .5rem 0; }
+    .msg.error { color: var(--err); border-color: var(--err); }
+    .msg.success { color: var(--ok); border-color: var(--ok); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: .5rem .4rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .scroll { overflow-x: auto; }
+    .muted { color: var(--muted); }
+    pre { white-space: pre-wrap; word-break: break-word; font: inherit; }
+  </style>
+</head>
+<body>
+  <nav><div class="inner">
+    <a href="{{ url_for('index') }}">Новий лист</a>
+    <a href="{{ url_for('messages') }}">Журнал листів</a>
+  </div></nav>
+  <main>
+    {% with items = get_flashed_messages(with_categories=true) %}
+      {% for category, text in items %}<div class="msg {{ category }}" role="status">{{ text }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

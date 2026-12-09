@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Лист не знайдено{% endblock %}
+{% block content %}
+<h1>Лист не знайдено</h1>
+<p>Такого листа немає в журналі. <a href="{{ url_for('messages') }}">Відкрийте журнал листів.</a></p>
+{% endblock %}
