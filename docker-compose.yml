@@ -1,0 +1,17 @@
+services:
+  mailer:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?Створіть файл .env і задайте SECRET_KEY}
+      DATABASE_PATH: /data/mailer.db
+      LOG_FILE: /app/logs/mailer.log
+    volumes:
+      - mailer-data:/data
+      - mailer-logs:/app/logs
+    restart: unless-stopped
+
+volumes:
+  mailer-data:
+  mailer-logs:
