@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Inbox, LayoutDashboard, Mail, Send } from "lucide-react";
-import { SystemStatus } from "@/components/system-status";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/cn";
 import { APP_VERSION } from "@/lib/version";
@@ -61,7 +60,6 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <SystemStatus />
           <ThemeToggle />
           <span className="hidden rounded-full bg-surface-2 px-2.5 py-1 text-xs font-medium text-ink-3 md:inline-block">v{APP_VERSION}</span>
         </div>

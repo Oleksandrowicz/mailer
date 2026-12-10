@@ -227,10 +227,6 @@
 - Причина відмовки: `rounded-tile border border-danger/30 bg-danger-soft/70 px-4 py-3 text-sm text-danger`.
 - Текст листа: overline 12 px uppercase + `<pre class="… font-sans text-[15px] leading-relaxed whitespace-pre-wrap">` у плитці `bg-surface-2`, `max-h-80 overflow-y-auto`.
 
-### Health pill (`components/system-status.tsx`)
-
-- Піґулка `rounded-full border border-line bg-surface-2/70 px-3 py-1.5 text-xs font-medium text-ink-2`, `Dot` + текст; `aria-live="polite"`; стани: checking/online/degraded/offline; показується від `md`.
-
 ---
 
 ## Style Guidelines

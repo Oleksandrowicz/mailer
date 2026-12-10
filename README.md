@@ -216,7 +216,7 @@ mailer/
 │   │   ├── compose/                  # форма, чипи отримувачів, стан форми
 │   │   ├── journal/                  # картка журналу, фільтри, таблиця, діалог, пагінація, скелетон
 │   │   ├── stats/ · ui/              # плитки статистики та примітиви (Card, Button, Input, Badge, Dialog, …)
-│   │   └── site-header.tsx · system-status.tsx · theme-toggle.tsx · simulation-card.tsx · …
+│   │   └── site-header.tsx · theme-toggle.tsx · simulation-card.tsx · …
 │   ├── lib/                          # бізнес-логіка й інфраструктура (див. «Архітектура»)
 │   │   └── mailer/service.ts         # use-case «надіслати кампанію»
 │   ├── proxy.ts                     # Edge proxy (Next.js 16): security headers, Basic Auth, rate limit
