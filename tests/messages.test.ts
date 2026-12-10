@@ -77,6 +77,14 @@ describe("messages repository", () => {
     expect(countMessages({ q: "текст" })).toBe(10);
   });
 
+  it("filters by campaign", () => {
+    seed(6);
+    const campaign = listMessages({ campaignId: "campaign-1" });
+    expect(campaign.items.map((m) => m.id).sort()).toEqual(["id-2", "id-3"]);
+    expect(countMessages({ campaignId: "campaign-1", status: "failed" })).toBe(0);
+    expect(countMessages({ campaignId: "campaign-2", status: "failed" })).toBe(1);
+  });
+
   it("exports everything matching the filter up to the cap", () => {
     seed(12);
     expect(exportMessages()).toHaveLength(12);

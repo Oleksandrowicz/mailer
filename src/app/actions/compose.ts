@@ -29,7 +29,8 @@ export async function sendCompose(_previous: ComposeState, formData: FormData): 
 
   try {
     const outcome = await sendMessages(input);
-    revalidatePath("/", "page");
+    // refresh every route (overview, journal, this page) — the journal may be filtered by campaign
+    revalidatePath("/", "layout");
     return {
       status: "success",
       outcome: {

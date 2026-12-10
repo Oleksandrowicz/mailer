@@ -35,6 +35,8 @@ export type MessageStatusFilter = "sent" | "failed";
 export interface ListParams {
   q?: string;
   status?: MessageStatusFilter;
+  /** Restrict to a single campaign. */
+  campaignId?: string;
   page?: number;
   pageSize?: number;
 }
@@ -133,6 +135,10 @@ function buildWhere(params: ListParams): { clause: string; args: Array<string | 
   if (params.status === "sent" || params.status === "failed") {
     where.push("status = ?");
     args.push(params.status);
+  }
+  if (params.campaignId) {
+    where.push("campaign_id = ?");
+    args.push(params.campaignId);
   }
   return { clause: where.length ? `WHERE ${where.join(" AND ")}` : "", args };
 }

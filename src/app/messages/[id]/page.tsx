@@ -39,7 +39,7 @@ export default async function MessagePage({ params }: RouteContext) {
       <SiteHeader />
       <main className="mx-auto w-full max-w-[1200px] px-4 pb-20 sm:px-6">
         <div className="pt-8">
-          <ButtonLink href="/#journal" variant="ghost" size="sm">
+          <ButtonLink href="/journal" variant="ghost" size="sm">
             <ArrowLeft className="size-4" aria-hidden="true" />
             До журналу
           </ButtonLink>

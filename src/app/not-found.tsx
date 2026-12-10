@@ -17,7 +17,7 @@ export default function NotFound() {
           <h1 className="mt-5 text-2xl font-semibold text-ink">Сторінку не знайдено</h1>
           <p className="mt-2 text-ink-2">Такого листа немає в журналі, або адреса введена неправильно.</p>
           <div className="mt-6">
-            <ButtonLink href="/#journal">Повернутися до журналу</ButtonLink>
+            <ButtonLink href="/journal">Повернутися до журналу</ButtonLink>
           </div>
         </Card>
       </main>

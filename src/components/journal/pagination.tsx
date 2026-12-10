@@ -31,7 +31,7 @@ function pageLink(href: string, active: boolean, children: ReactNode, label: str
 export function Pagination({ query, page, pages }: Props) {
   if (pages <= 1) return null;
 
-  const href = (target: number) => "/" + buildQueryString({ ...query, page: target });
+  const href = (target: number) => "/journal" + buildQueryString({ ...query, page: target });
   const windowStart = Math.max(1, Math.min(page - 2, pages - 4));
   const numbers = Array.from({ length: Math.min(5, pages) }, (_, index) => windowStart + index);
 

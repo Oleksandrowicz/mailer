@@ -6,6 +6,8 @@ export const listQuerySchema = z.object({
   status: z.enum(["sent", "failed"]).optional().catch(undefined),
   page: z.coerce.number().int().min(1).max(1_000_000).optional().catch(undefined),
   pageSize: z.coerce.number().int().min(1).max(100).optional().catch(undefined),
+  /** Show only one campaign (the "view in journal" link after a send). */
+  campaign: z.string().trim().max(64).optional().catch(undefined),
 });
 
 export type ListQuery = z.infer<typeof listQuerySchema>;
@@ -21,6 +23,7 @@ export function parseListQuery(params: Record<string, string | string[] | undefi
     status: single("status") as ListQuery["status"],
     page: single("page"),
     pageSize: single("pageSize"),
+    campaign: single("campaign") || undefined,
   });
 }
 
@@ -31,6 +34,7 @@ export function buildQueryString(params: ListQuery, overrides: Partial<ListQuery
   if (merged.status) search.set("status", merged.status);
   if (merged.page && merged.page > 1) search.set("page", String(merged.page));
   if (merged.pageSize && merged.pageSize !== 10) search.set("pageSize", String(merged.pageSize));
+  if (merged.campaign) search.set("campaign", merged.campaign);
   const text = search.toString();
   return text ? `?${text}` : "";
 }

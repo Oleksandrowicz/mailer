@@ -77,6 +77,11 @@ describe("GET endpoints", () => {
     const paged = await (await listMessages(new Request(`${BASE}/api/messages?pageSize=2&page=2`))).json();
     expect(paged.items).toHaveLength(1);
     expect(paged.pages).toBe(2);
+
+    const campaignId = all.items[0].campaignId;
+    const byCampaign = await (await listMessages(new Request(`${BASE}/api/messages?campaign=${campaignId}`))).json();
+    expect(byCampaign.total).toBe(3);
+    expect((await (await listMessages(new Request(`${BASE}/api/messages?campaign=nope`))).json()).total).toBe(0);
   });
 
   it("returns a single message or 404", async () => {

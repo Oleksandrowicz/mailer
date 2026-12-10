@@ -17,6 +17,7 @@ export async function GET(request: Request): Promise<Response> {
     const rows = exportMessages({
       q: query.q,
       status: query.status as MessageStatusFilter | undefined,
+      campaignId: query.campaign,
     });
     const csv = `\uFEFF${toCsv(rows, MESSAGE_CSV_COLUMNS)}`;
     const stamp = new Date().toISOString().slice(0, 10);

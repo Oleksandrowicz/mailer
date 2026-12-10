@@ -1,5 +1,6 @@
 import { Download, Inbox, SearchX } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
+import { Pill } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { JournalFilters } from "@/components/journal/journal-filters";
@@ -19,35 +20,42 @@ type Props = {
   className?: string;
 };
 
-/** Server component: reads the journal page for the current query string and renders the bento tile. */
+/** Server component: reads the journal page for the current query string and renders the table tile. */
 export async function JournalCard({ searchParams, timeZone, timeZoneLabel, className }: Props) {
   const query: ListQuery = parseListQuery(await searchParams);
   const list = listMessages({
     q: query.q,
     status: query.status as MessageStatusFilter | undefined,
+    campaignId: query.campaign,
     page: query.page,
     pageSize: query.pageSize,
   });
   const now = new Date();
   const rows = toJournalRows(list.items, timeZone, now);
-  const filtered = Boolean(query.q || query.status);
-  const exportUrl = `/api/messages/export.csv${buildQueryString({ q: query.q, status: query.status })}`;
+  const filtered = Boolean(query.q || query.status || query.campaign);
+  const exportUrl = `/api/messages/export.csv${buildQueryString({ q: query.q, status: query.status, campaign: query.campaign })}`;
 
   return (
-    <Card id="journal" className={cn("scroll-mt-24", className)}>
-      <div className="flex flex-wrap items-start justify-between gap-3 p-6 pb-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="icon-tile">
-            <Inbox className="size-5" aria-hidden="true" />
+    <Card className={cn("scroll-mt-24", className)}>
+      <div className="flex flex-wrap items-center justify-between gap-3 p-6 pb-4">
+        <div className="flex flex-wrap items-center gap-2 text-sm text-ink-3">
+          <span className="flex size-9 items-center justify-center rounded-[0.75rem] bg-surface-2 text-ink-3">
+            <Inbox className="size-4" aria-hidden="true" />
           </span>
-          <div className="min-w-0">
-            <h2 className="text-[17px] leading-tight font-semibold text-ink">Журнал листів</h2>
-            <p className="mt-0.5 text-sm text-ink-3">
-              {countLabel(list.total, ["запис", "записи", "записів"])} ·{" "}
-              {formatNumber(list.pages)}{" "}
-              {list.pages === 1 ? "сторінка" : "сторінок"}
-            </p>
-          </div>
+          <span>
+            <span className="font-medium tabular-nums text-ink">{formatNumber(list.total)}</span>{" "}
+            {countLabel(list.total, ["запис", "записи", "записів"])}
+            {" · "}
+            {formatNumber(list.pages)} {list.pages === 1 ? "сторінка" : "сторінок"}
+          </span>
+          {query.campaign ? (
+            <>
+              <Pill tone="primary">кампанія {query.campaign.slice(0, 8)}</Pill>
+              <ButtonLink href="/journal" variant="ghost" size="sm" className="-ml-1">
+                Показати весь журнал
+              </ButtonLink>
+            </>
+          ) : null}
         </div>
         <ButtonLink href={exportUrl} variant="secondary" size="sm" aria-disabled={list.total === 0}>
           <Download className="size-4" aria-hidden="true" />
@@ -56,7 +64,7 @@ export async function JournalCard({ searchParams, timeZone, timeZoneLabel, class
       </div>
 
       <div className="px-6 pb-4">
-        <JournalFilters initialQuery={query.q ?? ""} status={query.status} />
+        <JournalFilters initialQuery={query.q ?? ""} status={query.status} campaign={query.campaign} />
       </div>
 
       {list.total === 0 && !filtered ? (
@@ -64,7 +72,7 @@ export async function JournalCard({ searchParams, timeZone, timeZoneLabel, class
           icon={<Inbox aria-hidden="true" />}
           title="Журнал ще порожній"
           description="Надішліть першу розсилку — кожен отримувач з'явиться тут окремим рядком зі статусом «надіслано»."
-          action={<ButtonLink href="#compose">Створити розсилку</ButtonLink>}
+          action={<ButtonLink href="/compose">Створити розсилку</ButtonLink>}
         />
       ) : list.items.length === 0 ? (
         <EmptyState
@@ -72,7 +80,7 @@ export async function JournalCard({ searchParams, timeZone, timeZoneLabel, class
           title="Нічого не знайдено"
           description="За цим запитом або фільтром записів немає. Спробуйте іншу адресу чи частину теми."
           action={
-            <ButtonLink href="/" variant="secondary">
+            <ButtonLink href="/journal" variant="secondary">
               Скинути фільтри
             </ButtonLink>
           }

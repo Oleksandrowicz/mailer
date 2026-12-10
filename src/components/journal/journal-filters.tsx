@@ -13,6 +13,8 @@ type Status = ListQuery["status"];
 type Props = {
   initialQuery: string;
   status: Status;
+  /** Campaign filter kept while searching or switching status (set by the "view in journal" link). */
+  campaign?: string;
 };
 
 const STATUS_OPTIONS: Array<{ value: Status | undefined; label: string }> = [
@@ -21,24 +23,25 @@ const STATUS_OPTIONS: Array<{ value: Status | undefined; label: string }> = [
   { value: "failed", label: "Bounce" },
 ];
 
-/** Search box (debounced) + segmented status filter; both just navigate to `?q=&status=`. */
-export function JournalFilters({ initialQuery, status }: Props) {
+/** Search box (debounced) + segmented status filter; both just navigate to `?q=&status=&campaign=`. */
+export function JournalFilters({ initialQuery, status, campaign }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
   const [query, setQuery] = useState(initialQuery);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const navigate = (nextQuery: string, nextStatus: Status = status) => {
+    const url = pathname + buildQueryString({ q: nextQuery || undefined, status: nextStatus, campaign });
+    startTransition(() => router.replace(url, { scroll: false }));
+  };
+
   // Keep the input in sync when the URL changes elsewhere (reset, back button) — adjusted during render, not in an effect.
   const [syncedQuery, setSyncedQuery] = useState(initialQuery);
   if (syncedQuery !== initialQuery) {
     setSyncedQuery(initialQuery);
     setQuery(initialQuery);
   }
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const navigate = (nextQuery: string, nextStatus: Status = status) => {
-    const url = pathname + buildQueryString({ q: nextQuery || undefined, status: nextStatus });
-    startTransition(() => router.replace(url, { scroll: false }));
-  };
 
   useEffect(() => {
     return () => {
@@ -94,7 +97,7 @@ export function JournalFilters({ initialQuery, status }: Props) {
           return (
             <Link
               key={option.label}
-              href={pathname + buildQueryString({ q: query || undefined, status: option.value })}
+              href={pathname + buildQueryString({ q: query || undefined, status: option.value, campaign })}
               scroll={false}
               aria-current={active ? "true" : undefined}
               className={cn(

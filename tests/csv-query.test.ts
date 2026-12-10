@@ -63,5 +63,8 @@ describe("query helpers", () => {
     expect(buildQueryString({ q: "a", page: 1, pageSize: 10 })).toBe("?q=a");
     expect(buildQueryString({ q: "a" }, { q: undefined })).toBe("");
     expect(buildQueryString({ q: "привіт" })).toBe(`?q=${encodeURIComponent("привіт")}`);
+    expect(buildQueryString({ campaign: "abc" })).toBe("?campaign=abc");
+    expect(parseListQuery({ campaign: " abc " }).campaign).toBe("abc");
+    expect(parseListQuery({ campaign: "x".repeat(100) }).campaign).toBeUndefined();
   });
 });

@@ -5,8 +5,8 @@
  *
  *   node scripts/screenshot.mjs [--base http://localhost:3000] [--out docs/screenshots]
  *
- * Produces dashboard-light.png, dashboard-dark.png (full page) and
- * message-dialog.png (viewport with the first journal letter opened).
+ * Produces full-page captures of every route (overview light/dark, compose, journal,
+ * overview on a phone) plus message-dialog.png (first journal letter opened).
  */
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
@@ -100,9 +100,9 @@ class Cdp {
   }
 }
 
-async function capture(theme, file, { dialog = false, mobile = false } = {}) {
+async function capture(theme, file, { route = "/", dialog = false, mobile = false } = {}) {
   const viewWidth = mobile ? 390 : width;
-  const target = await (await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(base + "/")}`, { method: "PUT" })).json();
+  const target = await (await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(base + route)}`, { method: "PUT" })).json();
   const cdp = new Cdp(target.webSocketDebuggerUrl);
   await cdp.connect();
   await cdp.send("Page.enable");
@@ -110,10 +110,10 @@ async function capture(theme, file, { dialog = false, mobile = false } = {}) {
   await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }, { name: "prefers-reduced-motion", value: "reduce" }] });
   await cdp.send("Emulation.setDeviceMetricsOverride", { width: viewWidth, height: mobile ? 844 : 1000, deviceScaleFactor: mobile ? 2 : 1, mobile });
   // The first navigation may already be in flight; make sure the page is (re)loaded under the emulated media.
-  await cdp.send("Page.navigate", { url: base + "/" });
+  await cdp.send("Page.navigate", { url: base + route });
   await sleep(300);
   for (let attempt = 0; attempt < 60; attempt += 1) {
-    const { result } = await cdp.send("Runtime.evaluate", { expression: "document.readyState === 'complete' && !!document.querySelector('#journal')", returnByValue: true });
+    const { result } = await cdp.send("Runtime.evaluate", { expression: "document.readyState === 'complete' && !!document.querySelector('main h1')", returnByValue: true });
     if (result.value) break;
     await sleep(250);
   }
@@ -141,7 +141,9 @@ try {
   await waitForDevTools();
   await capture("light", "dashboard-light.png");
   await capture("dark", "dashboard-dark.png");
-  await capture("light", "message-dialog.png", { dialog: true });
+  await capture("light", "compose-light.png", { route: "/compose" });
+  await capture("light", "journal-light.png", { route: "/journal" });
+  await capture("light", "message-dialog.png", { route: "/journal", dialog: true });
   await capture("light", "dashboard-mobile.png", { mobile: true });
 } finally {
   browser.kill();

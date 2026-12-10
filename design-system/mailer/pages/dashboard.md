@@ -2,7 +2,9 @@
 
 > **PROJECT:** Mailer
 > **Page Type:** Dashboard / Data View (bento grid)
-> **Route:** `/` — `src/app/page.tsx`
+> **Routes:** `/` (Огляд, `src/app/page.tsx`) · `/compose` (Розсилка, `src/app/compose/page.tsx`) · `/journal` (Журнал, `src/app/journal/page.tsx`) · `/messages/[id]` (Лист)
+>
+> Інтерфейс багатосторінковий: спільна навігація в шапці з активним станом (`aria-current="page"`), великий заголовок сторінки (`PageHeader`), bento-сітка на кожній сторінці.
 > **Design system:** `design-system/mailer/MASTER.md` (правила цієї сторінки мають пріоритет лише там, де вони явно відрізняються)
 
 > ⚠️ **IMPORTANT:** Rules in this file **override** the Master file (`design-system/mailer/MASTER.md`).

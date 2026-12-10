@@ -15,7 +15,7 @@
 |---|---|
 | **Репозиторій** | <https://github.com/yuriikot2010/mailer> (форк [Oleksandrowicz/mailer](https://github.com/Oleksandrowicz/mailer)) |
 | **Стек** | Next.js 16.5 (App Router) · TypeScript · Tailwind CSS 4 · React 19.3 · Node 24 (`node:sqlite`) |
-| **Екран** | одна сторінка-дашборд `/`, постійна сторінка листа `/messages/[id]`, JSON API `/api/*` |
+| **Екран** | три сторінки — **Огляд** `/`, **Розсилка** `/compose`, **Журнал** `/journal` — плюс постійна сторінка листа `/messages/[id]` і JSON API `/api/*` |
 | **Запуск** | `npm ci` → `cp .env.example .env` → `npm run dev` → <http://localhost:3000> |
 | **Документація** | [Розгортання](docs/deployment.md) · [Моніторинг і логи](docs/monitoring.md) · [Дизайн-система](design-system/mailer/MASTER.md) |
 
@@ -52,7 +52,7 @@
 | | Оригінал (Flask) | Цей форк (Next.js) |
 |---|---|---|
 | Мова і фреймворк | Python, Flask 3.1, Jinja2 | TypeScript (`strict`), Next.js 16.5 (App Router), React 19.3 |
-| Інтерфейс | Три HTML-сторінки, flash-повідомлення | Один адаптивний дашборд (bento-сітка), темна/світла тема, діалог із листом, скелетон завантаження |
+| Інтерфейс | Три HTML-сторінки, flash-повідомлення | Багатосторінковий адаптивний застосунок (Огляд · Розсилка · Журнал · Лист) у bento-стилі, темна/світла тема, діалог із листом, скелетон завантаження |
 | Форма | Один отримувач | Кілька отримувачів (чипи, ≤ `MAX_RECIPIENTS`), лічильники, інлайн-помилки, зведення помилок |
 | «Відправка» | Завжди статус `sent` | Імітація: `sent` (випадкова затримка, `Message-ID`) або `failed`/bounce за правилами |
 | БД | `sqlite3`, таблиця `messages` | Вбудований `node:sqlite` (без нативних модулів), індекси, міграції, транзакції |
@@ -61,12 +61,12 @@
 | Логування | `logging`, ротація 1 МБ × 3 | `pino` (JSON), ротація 10 МБ × 7 (gzip), redaction секретів, стабільне поле `event` |
 | Моніторинг | `/health` | `/api/health`, `/api/metrics` (Prometheus), стек Prometheus + Grafana з дашбордом |
 | Безпека | `SECRET_KEY` | Security headers, Basic Auth + підписаний cookie, rate limit, CSRF-захист API, hardening контейнера |
-| Тести і CI | pytest (1 файл) | Vitest: 79 тестів у 9 файлах + smoke-тест; GitHub Actions → GHCR |
+| Тести і CI | pytest (1 файл) | Vitest: 80 тестів у 9 файлах + smoke-тест; GitHub Actions → GHCR |
 
 **Чому перехід на Next.js + TypeScript**
 
 - **Типобезпечність від конфігурації до інтерфейсу.** Усі змінні середовища проходять zod-схему (`src/lib/env.ts`): некоректне значення дає читабельну помилку, а не «тихий» збій у рантаймі. Доменна модель (`Message`, `Stats`, `ComposeState`) описана типами, а `npm run typecheck` — частина CI.
-- **Сучасний UI без окремого фронтенду.** React Server Components рендерять дашборд зі свіжими даними SQLite на кожен запит; клієнтський JavaScript потрібен лише формі, фільтрам, діалогу й індикатору стану. Tailwind CSS 4 і дизайн-токени (`src/app/globals.css`) дають однаковий вигляд у світлій і темній темі.
+- **Сучасний UI без окремого фронтенду.** React Server Components рендерять сторінки зі свіжими даними SQLite на кожен запит; клієнтський JavaScript потрібен лише формі, фільтрам, діалогу й індикатору стану. Tailwind CSS 4 і дизайн-токени (`src/app/globals.css`) дають однаковий вигляд у світлій і темній темі.
 - **Вбудована безпека серверних дій.** Форма надсилається через Server Action (`"use server"`), який викликається лише POST-запитом; Next.js за замовчуванням звіряє `Origin` із `Host`. І форма, і JSON API звертаються до **однієї** функції `sendMessages()`, тож бізнес-правила не розходяться між точками входу.
 - **standalone-образ без нативних залежностей.** `node:sqlite` входить у Node 24, тому не треба компілювати `better-sqlite3`/`node-gyp` в Alpine. `output: "standalone"` збирає мінімальний самодостатній сервер — образ виходить маленьким і відтворюваним.
 - **Спостережуваність «з коробки».** Логування, метрики й health check — частина самого процесу, а не сторонні проксі: це простіше демонструвати й підтримувати.
@@ -109,15 +109,19 @@
 <a id="screenshots"></a>
 ## Скріншоти
 
-| Світла тема | Темна тема |
+| Огляд (`/`) — світла тема | Огляд — темна тема |
 |---|---|
-| ![Дашборд, світла тема](docs/screenshots/dashboard-light.png) | ![Дашборд, темна тема](docs/screenshots/dashboard-dark.png) |
+| ![Огляд, світла тема](docs/screenshots/dashboard-light.png) | ![Огляд, темна тема](docs/screenshots/dashboard-dark.png) |
 
-| Діалог із листом | Мобільна версія |
+| Розсилка (`/compose`) | Журнал (`/journal`) |
 |---|---|
-| ![Діалог із листом](docs/screenshots/message-dialog.png) | <img src="docs/screenshots/dashboard-mobile.png" alt="Дашборд на телефоні: одна колонка, таблиця журналу прокручується" width="260"> |
+| ![Сторінка розсилки](docs/screenshots/compose-light.png) | ![Сторінка журналу](docs/screenshots/journal-light.png) |
 
-*Діалог із листа: метадані результату «доставки», причина відмовки для bounce, текст листа та посилання на постійну сторінку. На телефоні сітка складається в одну колонку, навігація й індикатор стану ховаються, таблиця журналу прокручується всередині картки.*
+| Діалог із листом | Огляд на телефоні |
+|---|---|
+| ![Діалог із листом](docs/screenshots/message-dialog.png) | <img src="docs/screenshots/dashboard-mobile.png" alt="Огляд на телефоні: одна колонка, іконки навігації" width="260"> |
+
+*Три сторінки зі спільною навігацією: **Огляд** (плитки показників, останні розсилки, стан сервісу), **Розсилка** (форма з чипами отримувачів і правила імітації), **Журнал** (пошук, фільтр за статусом і кампанією, CSV, пагінація). Клік на рядок журналу відкриває діалог із метаданими «доставки», причиною відмовки для bounce і текстом листа; посилання «Сторінка листа» веде на `/messages/[id]`. На телефоні сітка складається в одну колонку, навігація стає іконковою, таблиця журналу прокручується всередині картки.*
 
 <a id="stack"></a>
 ## Технологічний стек
@@ -131,7 +135,7 @@
 | Валідація | **zod 4.6** + власний модуль `src/lib/validation.ts` | zod — конфігурація й query-параметри; форма — спільні правила для UI й API |
 | Логування | **pino 10.4**, **rotating-file-stream** 4.0 | JSON-логи в stdout + ротований файл |
 | Метрики | **prom-client 15.1** | Лічильники, gauge, гістограми, process-метрики |
-| Тести | **Vitest 5.1** | 79 тестів (валідація, імітація, репозиторій, сервіс, безпека, rate limit, CSV/query, API) |
+| Тести | **Vitest 5.1** | 80 тестів (валідація, імітація, репозиторій, сервіс, безпека, rate limit, CSV/query, API) |
 | Контейнери | **Docker** (multi-stage), **Docker Compose v2** | Локальний і серверний запуск із hardening |
 | Моніторинг | **Prometheus 3.16**, **Grafana 13.4** | Збір `/api/metrics`, дашборд `mailer-overview` |
 | CI/CD | **GitHub Actions**, **GitHub Container Registry** | Перевірки якості, збірка й публікація образу |
@@ -163,7 +167,7 @@ flowchart TD
 
 | Шар | Файли | Відповідальність |
 |---|---|---|
-| **Точки входу** | `src/app/actions/compose.ts`, `src/app/api/*/route.ts`, `src/app/page.tsx`, `src/app/messages/[id]/page.tsx` | Тонкі обгортки: розбирають `FormData`, JSON чи query, викликають сервіс, маплять результат у стан форми чи JSON. Бізнес-правил тут немає. |
+| **Точки входу** | `src/app/actions/compose.ts`, `src/app/api/*/route.ts`, сторінки `src/app/page.tsx` (Огляд), `src/app/compose/page.tsx`, `src/app/journal/page.tsx`, `src/app/messages/[id]/page.tsx` | Тонкі обгортки: розбирають `FormData`, JSON чи query, викликають сервіс, маплять результат у стан форми чи JSON. Бізнес-правил тут немає. |
 | **Сервісний шар (use-case)** | `src/lib/mailer/service.ts` | `sendMessages()`: валідація → імітація доставки для кожного отримувача → атомарний запис кампанії → логування й метрики. Єдина функція, яку використовують і форма, і API. |
 | **Домен** | `src/lib/simulation.ts`, `src/lib/validation.ts`, `src/lib/email.ts`, `src/lib/limits.ts` | Чисті функції без I/O: правила bounce, генератор `Message-ID` і затримки (з ін'єкцією `rng` для тестів), правила форми, перевірка e-mail. |
 | **Доступ до даних** | `src/lib/db.ts`, `src/lib/messages.ts` | З'єднання `node:sqlite` (WAL, `busy_timeout`), схема та міграції, підготовані запити, пагінація, пошук, фільтр, агрегати для плиток. |
@@ -185,6 +189,7 @@ flowchart TD
 ```text
 mailer/
 ├── .github/workflows/ci.yml          # CI: quality (lint → typecheck → test → build → smoke) і docker (образ → smoke → GHCR)
+├── .devcontainer/devcontainer.json   # VS Code Dev Container / GitHub Codespaces (Node 24, Docker-in-Docker, порти 3000/9090/3001)
 ├── monitoring/                       # опційний стек моніторингу
 │   ├── docker-compose.monitoring.yml # Prometheus :9090, Grafana :3001
 │   ├── prometheus/prometheus.yml     # scrape host.docker.internal:3000/api/metrics кожні 10 с
@@ -198,7 +203,9 @@ mailer/
 ├── src/
 │   ├── app/                          # App Router
 │   │   ├── layout.tsx                # <html lang="uk">, шрифти, ThemeProvider, метадані
-│   │   ├── page.tsx                  # дашборд "/"
+│   │   │   ├── page.tsx                  # Огляд "/": плитки показників, останні розсилки, стан сервісу
+│   │   ├── compose/page.tsx         # Розсилка "/compose": форма + правила імітації
+│   │   ├── journal/page.tsx         # Журнал "/journal": пошук, фільтри (статус, кампанія), CSV, пагінація
 │   │   ├── error.tsx · not-found.tsx # сторінки помилки та 404
 │   │   ├── globals.css               # дизайн-токени (світла/темна тема), утиліти
 │   │   ├── icon.svg                  # favicon застосунку
@@ -214,7 +221,7 @@ mailer/
 │   │   └── mailer/service.ts         # use-case «надіслати кампанію»
 │   ├── proxy.ts                     # Edge proxy (Next.js 16): security headers, Basic Auth, rate limit
 │   └── instrumentation.ts            # лог старту й необроблених помилок запитів
-├── tests/                            # Vitest: 9 файлів, 79 тестів (+ setup.ts, helpers.ts)
+├── tests/                            # Vitest: 9 файлів, 80 тестів (+ setup.ts, helpers.ts)
 ├── Dockerfile                        # multi-stage: deps → builder → runner (node:24-alpine, non-root, HEALTHCHECK)
 ├── docker-compose.yml                # production-like запуск із hardening і томами
 ├── .env.example · .gitignore · .dockerignore
@@ -264,11 +271,26 @@ npm run dev
 |---|---|
 | `npm run lint` | ESLint (eslint-config-next: core-web-vitals + TypeScript) |
 | `npm run typecheck` | `next typegen && tsc --noEmit` |
-| `npm test` / `npm run test:watch` | Vitest: 79 тестів / перезапуск при змінах |
+| `npm test` / `npm run test:watch` | Vitest: 80 тестів / перезапуск при змінах |
 | `npm run build` | production-збірка (`output: "standalone"`) |
 | `npm run smoke` або `node scripts/smoke.mjs <baseUrl>` | smoke-тест проти запущеного екземпляра (типово `http://localhost:3000`) |
 | `npm run seed:db` / `npm run seed` | демо-дані: у SQLite-файл / через API |
 | `node scripts/screenshot.mjs` | оновити скріншоти в `docs/screenshots/` (потрібні запущений екземпляр і Chrome/Edge; `CHROME_PATH`, `--base`, `--out`) |
+
+### GitHub Codespaces
+
+Застосунок — це Node-сервер із SQLite, тому **GitHub Pages не підійде**, а от Codespaces — так: це повноцінна Linux-машина з Node 24 і Docker.
+
+1. У репозиторії натисніть **Code → Codespaces → Create codespace on main** (або `gh codespace create -r yuriikot2010/mailer`).
+2. `.devcontainer/devcontainer.json` сам поставить Node 24, Docker-in-Docker та GitHub CLI і виконає `npm ci`.
+3. Запустіть `npm run dev` у терміналі Codespaces — порт **3000** forwardиться автоматично й відкривається у браузері (домен виду `https://<name>-3000.app.github.dev`; він дозволений через `allowedDevOrigins` у `next.config.ts`).
+4. За бажанням: `docker compose up -d --build` усередині Codespaces (Docker-in-Docker) і стек моніторингу на портах 9090/3001 — вони також forwardені.
+
+<details>
+<summary>Чому не GitHub Pages</summary>
+
+GitHub Pages віддає лише статичні файли. Тут же форма, журнал, логування й метрики працюють на сервері (Server Actions, Route Handlers, SQLite). Статичний експорт без сервера втратив би саме те, що є предметом завдання — збереження «відправлених» листів.
+</details>
 
 <a id="prod-no-docker"></a>
 ## Продакшн без Docker
@@ -550,7 +572,7 @@ docker compose -f monitoring/docker-compose.monitoring.yml up -d    # потім
 <a id="testing"></a>
 ## Тестування
 
-**Vitest — 79 тестів у 9 файлах** (`npm test`; тести з базою даних отримують тимчасовий SQLite-файл, усі — чисте середовище)
+**Vitest — 80 тестів у 9 файлах** (`npm test`; тести з базою даних отримують тимчасовий SQLite-файл, усі — чисте середовище)
 
 | Файл | Тестів | Що покриває |
 |---|---|---|
@@ -564,7 +586,7 @@ docker compose -f monitoring/docker-compose.monitoring.yml up -d    # потім
 | `tests/api.test.ts` | 10 | route handlers: `POST` → 201/400/415/403/413, список із фільтрами, деталі й 404, health, stats, метрики, CSV із BOM |
 | `tests/proxy.test.ts` | 5 | `src/proxy.ts`: security headers на pass-through, заголовки `X-RateLimit-*` на мутувальних запитах, справжній `429` без маркера pass-through, незалежність IP і GET-запитів; Basic Auth — `401` із challenge, сесійний cookie, відкритий `/api/health`, `500 misconfigured` за неповного налаштування |
 
-**Smoke-тест** — `node scripts/smoke.mjs [baseUrl]` проти запущеного екземпляра (без фреймворку, 13 перевірок): health, рендер дашборда з security headers, створення кампанії з bounce, заголовки rate limit, пошук, деталі, сторінка листа, CSV, метрики, негативні шляхи (400, 403, 404). Кожен запуск додає до журналу два рядки з темою `Smoke <мітка часу>`. За увімкненого Basic Auth: `BASIC_AUTH=user:pass node scripts/smoke.mjs`.
+**Smoke-тест** — `node scripts/smoke.mjs [baseUrl]` проти запущеного екземпляра (без фреймворку, 17 перевірок): health, рендер трьох сторінок з security headers, створення кампанії з bounce, заголовки rate limit, пошук, деталі, сторінка листа, CSV, метрики, негативні шляхи (400, 403, 404). Кожен запуск додає до журналу два рядки з темою `Smoke <мітка часу>`. За увімкненого Basic Auth: `BASIC_AUTH=user:pass node scripts/smoke.mjs`.
 
 **Що перевіряє CI** — див. [наступний розділ](#cicd).
 
@@ -600,7 +622,7 @@ GET-ендпоінти не підпадають під rate limit (він ли�
 **Job `quality`** (ubuntu-latest, Node 24)
 
 1. `npm ci` — точне відтворення залежностей за `package-lock.json`.
-2. `npm run lint` → `npm run typecheck` → `npm test` (79 тестів).
+2. `npm run lint` → `npm run typecheck` → `npm test` (80 тестів).
 3. `npm run build`.
 4. `npm run start:standalone` у фоні → очікування `/api/health` (до 30 с) → `node scripts/smoke.mjs`.
 
@@ -636,7 +658,7 @@ GET-ендпоінти не підпадають під rate limit (він ли�
 | Реалізація процесу розгортання (відтворюваність, pipeline) | Lockfile + `npm ci`, multi-stage `Dockerfile`, `output: "standalone"`, compose із hardening, CI → GHCR | `Dockerfile`, `docker-compose.yml`, `.github/workflows/ci.yml`, `docs/deployment.md` |
 | Моніторинг та логування | pino JSON + ротація; `/api/health`; `/api/metrics` (Prometheus); стек Prometheus + Grafana з provisioning | `src/lib/logger.ts`, `src/lib/metrics.ts`, `src/app/api/health/route.ts`, `src/app/api/metrics/route.ts`, `monitoring/`, `docs/monitoring.md` |
 | Безпека | Security headers, Basic Auth + HMAC-cookie, rate limit, CSRF-захист, валідація вводу, redaction, hardening контейнера | `src/proxy.ts`, `src/lib/security.ts`, `src/lib/http.ts`, `src/lib/validation.ts`, `src/lib/logger.ts`, `docker-compose.yml` |
-| Тестування в умовах експлуатації | 79 тестів Vitest; smoke-тест проти запущеного екземпляра (standalone і контейнер) у CI; health check; рецепт навантажувального тесту | `tests/`, `scripts/smoke.mjs`, `.github/workflows/ci.yml`, README: «Тестування» |
+| Тестування в умовах експлуатації | 80 тестів Vitest; smoke-тест проти запущеного екземпляра (standalone і контейнер) у CI; health check; рецепт навантажувального тесту | `tests/`, `scripts/smoke.mjs`, `.github/workflows/ci.yml`, README: «Тестування» |
 | Документування | README, runbook розгортання, моніторинг і супровід, дизайн-система | `README.md`, `docs/deployment.md`, `docs/monitoring.md`, `design-system/mailer/` |
 
 **Мінімальні вимоги та рівень «поглиблений»**

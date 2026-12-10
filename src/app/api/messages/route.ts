@@ -20,6 +20,7 @@ export async function GET(request: Request): Promise<Response> {
         status: query.status as MessageStatusFilter | undefined,
         page: query.page,
         pageSize: query.pageSize,
+        campaignId: query.campaign,
       }),
     );
   });

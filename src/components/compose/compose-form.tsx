@@ -1,6 +1,7 @@
 "use client";
 
-import { CircleCheck, CircleX, Info, LoaderCircle, RotateCcw, Send, Wand } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, CircleCheck, CircleX, Info, LoaderCircle, RotateCcw, Send, Wand } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useActionState } from "react";
 import { sendCompose } from "@/app/actions/compose";
 import { initialComposeState, type ComposeState } from "@/components/compose/compose-state";
@@ -56,6 +57,10 @@ export function ComposeForm({ maxRecipients, className }: Props) {
   // A successful send empties the composer (state adjusted during render, keyed by the campaign);
   // the journal and stats refresh through revalidatePath. Values are deliberately kept after a
   // validation error (UX: never make the user re-type).
+  // The success banner can be dismissed per campaign ("hide result") without losing the action state.
+  const outcome = succeeded ? state.outcome : undefined;
+  const [dismissedFor, setDismissedFor] = useState<string | null>(null);
+  const showOutcome = outcome !== undefined && dismissedFor !== outcome.campaignId;
   const successKey = succeeded && state.outcome ? state.outcome.campaignId : null;
   const [clearedFor, setClearedFor] = useState<string | null>(null);
   if (successKey && clearedFor !== successKey) {
@@ -128,7 +133,7 @@ export function ComposeForm({ maxRecipients, className }: Props) {
         </div>
       ) : null}
 
-      {succeeded && state.outcome ? (
+      {showOutcome && outcome ? (
         <div role="status" className="rounded-tile border border-success/25 bg-success-soft/60 p-4">
           <div className="flex items-start gap-3">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-success text-white">
@@ -136,14 +141,14 @@ export function ComposeForm({ maxRecipients, className }: Props) {
             </span>
             <div className="min-w-0 flex-1">
               <p className="font-semibold text-ink">
-                Розсилку імітовано: {countLabel(state.outcome.total, ["лист", "листи", "листів"])}
+                Розсилку імітовано: {countLabel(outcome.total, ["лист", "листи", "листів"])}
               </p>
               <p className="mt-0.5 text-sm text-ink-2">
-                {state.outcome.sent} доставлено · {state.outcome.failed} bounce · кампанія{" "}
-                <code className="font-mono text-xs text-ink-3">{state.outcome.campaignId.slice(0, 8)}</code>
+                {outcome.sent} доставлено · {outcome.failed} bounce · кампанія{" "}
+                <code className="font-mono text-xs text-ink-3">{outcome.campaignId.slice(0, 8)}</code>
               </p>
               <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Результати за отримувачами">
-                {state.outcome.results.map((result) => (
+                {outcome.results.map((result) => (
                   <li
                     key={result.recipient}
                     className={cn(
@@ -163,9 +168,21 @@ export function ComposeForm({ maxRecipients, className }: Props) {
                 ))}
               </ul>
               <p className="mt-3 text-sm">
-                <a href="#journal" className="font-medium text-link underline-offset-4 hover:underline">
-                  Переглянути в журналі ↓
-                </a>
+                <Link
+                  href={`/journal?campaign=${outcome.campaignId}`}
+                  className="inline-flex items-center gap-1 font-medium text-link underline-offset-4 hover:underline"
+                >
+                  Переглянути кампанію в журналі
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+                <span className="mx-2 text-ink-3">·</span>
+                <button
+                  type="button"
+                  onClick={() => outcome && setDismissedFor(outcome.campaignId)}
+                  className="cursor-pointer font-medium text-link underline-offset-4 hover:underline"
+                >
+                  Приховати результат
+                </button>
               </p>
             </div>
           </div>
